@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RBAC Task Manager | API Demonstration Portal</title>
+  <!-- Google Fonts: Inter & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Ambient glowing background elements -->
+  <div class="glow-bg glow-1"></div>
+  <div class="glow-bg glow-2"></div>
+  <div class="glow-bg glow-3"></div>
+
+  <!-- Login Container -->
+  <div id="login-container" class="login-wrapper">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="login-logo">
+          <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </div>
+        <h2>RBAC Shield Portal</h2>
+        <p>Log in to access the secure Task Management Board</p>
+      </div>
+
+      <div id="login-error" class="login-error-msg hidden"></div>
+
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="login-email">Email Address</label>
+          <input type="email" id="login-email" required placeholder="name@domain.com">
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn btn-primary login-btn">
+          Sign In
+        </button>
+      </form>
+
+      <div class="demo-divider">
+        <span>Quick-Fill Demo Identities</span>
+      </div>
+
+      <div class="demo-accounts-grid">
+        <button class="demo-acc-btn" onclick="fillAndLogin('admin')">
+          <span class="demo-badge badge-admin">Admin</span>
+          <span class="demo-name">Alice (Admin)</span>
+        </button>
+        <button class="demo-acc-btn" onclick="fillAndLogin('manager')">
+          <span class="demo-badge badge-manager">Manager</span>
+          <span class="demo-name">Bob (Manager)</span>
+        </button>
+        <button class="demo-acc-btn" onclick="fillAndLogin('user')">
+          <span class="demo-badge badge-user">User</span>
+          <span class="demo-name">Charlie (User)</span>
+        </button>
+        <button class="demo-acc-btn" onclick="fillAndLogin('user2')">
+          <span class="demo-badge badge-user">User 2</span>
+          <span class="demo-name">Diana (User 2)</span>
+        </button>
+        <button class="demo-acc-btn" onclick="fillAndLogin('guest')">
+          <span class="demo-badge badge-guest">Guest</span>
+          <span class="demo-name">Guest Viewer</span>
+        </button>
+      </div>
+      <div class="login-copyright" style="text-align: center; font-size: 0.72rem; color: var(--text-dim); margin-top: 1rem; font-weight: 500;">
+        © 2026 All Rights Reserved Divyanshu Verma
+      </div>
+    </div>
+  </div>
+
+  <div class="app-container hidden" id="workspace-container">
+    <!-- Sidebar: Role Switcher & App Info -->
+    <aside class="sidebar">
+      <div class="logo-area">
+        <div class="logo-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </div>
+        <div class="logo-text">
+          <h1>RBAC Shield</h1>
+          <span>Task Manager API</span>
+        </div>
+      </div>
+
+      <!-- Quick Switcher Panel -->
+      <div class="card switcher-card hidden" id="quick-switcher-panel">
+        <h3>Quick-Switch User Identity</h3>
+        <p class="section-desc">Change the logged-in user with one click to see how the UI adapts and how the API enforces access control policies.</p>
+        
+        <div class="user-profiles">
+          <!-- Alice (Admin) -->
+          <button class="user-profile-btn active" data-user="admin" onclick="switchUser('admin')">
+            <div class="avatar admin-avatar">A</div>
+            <div class="profile-info">
+              <span class="profile-name">Alice Smith</span>
+              <span class="profile-role badge-admin">Admin</span>
+            </div>
+            <div class="status-indicator"></div>
+          </button>
+
+          <!-- Bob (Manager) -->
+          <button class="user-profile-btn" data-user="manager" onclick="switchUser('manager')">
+            <div class="avatar manager-avatar">B</div>
+            <div class="profile-info">
+              <span class="profile-name">Bob Jones</span>
+              <span class="profile-role badge-manager">Manager</span>
+            </div>
+            <div class="status-indicator"></div>
+          </button>
+
+          <!-- Charlie (User) -->
+          <button class="user-profile-btn" data-user="user" onclick="switchUser('user')">
+            <div class="avatar user-avatar">C</div>
+            <div class="profile-info">
+              <span class="profile-name">Charlie Doe</span>
+              <span class="profile-role badge-user">User</span>
+            </div>
+            <div class="status-indicator"></div>
+          </button>
+
+          <!-- Diana (User 2) -->
+          <button class="user-profile-btn" data-user="user2" onclick="switchUser('user2')">
+            <div class="avatar user-avatar">D</div>
+            <div class="profile-info">
+              <span class="profile-name">Diana Prince</span>
+              <span class="profile-role badge-user">User (Other)</span>
+            </div>
+            <div class="status-indicator"></div>
+          </button>
+
+          <!-- Guest -->
+          <button class="user-profile-btn" data-user="guest" onclick="switchUser('guest')">
+            <div class="avatar guest-avatar">G</div>
+            <div class="profile-info">
+              <span class="profile-name">Guest Viewer</span>
+              <span class="profile-role badge-guest">Guest</span>
+            </div>
+            <div class="status-indicator"></div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Current Identity Details -->
+      <div class="card identity-card">
+        <h3>Session JWT Details</h3>
+        <div class="jwt-visualizer">
+          <div class="jwt-section header-sec">
+            <span class="jwt-label">HEADER (Algorithm & Type)</span>
+            <pre class="jwt-json">{"alg": "HS256", "typ": "JWT"}</pre>
+          </div>
+          <div class="jwt-section payload-sec">
+            <span class="jwt-label">PAYLOAD (User Metadata)</span>
+            <pre id="jwt-payload" class="jwt-json">Loading...</pre>
+          </div>
+          <div class="jwt-section signature-sec">
+            <span class="jwt-label">SIGNATURE (HMAC-SHA256)</span>
+            <pre class="jwt-json">Verified via server secret</pre>
+          </div>
+        </div>
+      </div>
+      <!-- Sign Out Button -->
+      <button class="btn btn-outline btn-danger-text logout-btn" onclick="logout()" style="margin-top: 1rem; width: 100%;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+        Sign Out
+      </button>
+
+      <div class="sidebar-copyright" style="text-align: center; font-size: 0.65rem; color: var(--text-dim); margin-top: auto; padding-top: 1rem; font-weight: 500; border-top: 1px solid rgba(255, 255, 255, 0.04);">
+        © 2026 All Rights Reserved Divyanshu Verma
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Top Navigation & Stats Bar -->
+      <header class="app-header">
+        <div class="user-status-strip">
+          <div class="current-badge-wrapper">
+            <span class="muted-label">Active Role:</span>
+            <span id="active-role-badge" class="badge badge-admin">Admin</span>
+          </div>
+          <div class="permissions-strip">
+            <span class="muted-label">Your Permissions:</span>
+            <div id="permissions-container" class="permissions-container">
+              <!-- Permissions badges are dynamically injected here -->
+            </div>
+          </div>
+        </div>
+        
+        <div class="nav-tabs">
+          <button class="tab-btn active" id="tab-tasks" onclick="setView('tasks')">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><line x1="9" x2="15" y1="9" y2="9"/><line x1="9" x2="15" y1="13" y2="13"/><line x1="9" x2="13" y1="17" y2="17"/></svg>
+            Task Board
+          </button>
+          <button class="tab-btn hidden" id="tab-admin" onclick="setView('admin')">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Admin Panel
+          </button>
+          <button class="tab-btn" id="tab-api" onclick="setView('api')">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="12" x2="12" y1="2" y2="22"/></svg>
+            API Explorer & Logs
+          </button>
+        </div>
+      </header>
+
+      <!-- View 1: Task Board -->
+      <section id="view-tasks" class="view-section active">
+        <div class="view-header">
+          <div>
+            <h2>Task Board</h2>
+            <p class="section-desc">Manage your tasks. Note how your action permissions are authorized by the API.</p>
+          </div>
+          <button id="create-task-btn" class="btn btn-primary" onclick="openCreateModal()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+            Create Task
+          </button>
+        </div>
+
+        <!-- Kanban Board Container -->
+        <div class="kanban-board">
+          <!-- Column: To Do -->
+          <div class="kanban-col" id="col-todo">
+            <div class="col-header">
+              <span class="col-title">To Do</span>
+              <span class="col-count" id="count-todo">0</span>
+            </div>
+            <div class="task-list" id="list-todo">
+              <!-- Dynamically populated tasks -->
+            </div>
+          </div>
+
+          <!-- Column: In Progress -->
+          <div class="kanban-col" id="col-inprogress">
+            <div class="col-header">
+              <span class="col-title">In Progress</span>
+              <span class="col-count" id="count-inprogress">0</span>
+            </div>
+            <div class="task-list" id="list-inprogress">
+              <!-- Dynamically populated tasks -->
+            </div>
+          </div>
+
+          <!-- Column: Done -->
+          <div class="kanban-col" id="col-done">
+            <div class="col-header">
+              <span class="col-title">Done</span>
+              <span class="col-count" id="count-done">0</span>
+            </div>
+            <div class="task-list" id="list-done">
+              <!-- Dynamically populated tasks -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 2: Admin Panel -->
+      <section id="view-admin" class="view-section">
+        <div class="view-header">
+          <div>
+            <h2>User & Role Management</h2>
+            <p class="section-desc">Manage security contexts, override system policies, and re-assign user roles. (Admin Permission required)</p>
+          </div>
+        </div>
+
+        <!-- Admin Table Card -->
+        <div class="card table-card" id="admin-panel-content">
+          <!-- Dynamically populated table or permission error -->
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>User Details</th>
+                  <th>Email</th>
+                  <th>Current Role</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="users-table-body">
+                <!-- Dynamically populated rows -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Permission Denied Screen -->
+        <div id="admin-denied-screen" class="denied-screen hidden">
+          <div class="denied-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <h3>Access Denied</h3>
+          <p id="denied-message">Your role does not have the <code>users:read</code> and <code>users:update-role</code> permissions required to access the admin user management module.</p>
+          <div class="forbidden-hint">
+            <strong>HTTP Status Code:</strong> <span class="text-danger">403 Forbidden</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 3: API Explorer & Logs -->
+      <section id="view-api" class="view-section">
+        <div class="view-header">
+          <div>
+            <h2>API Explorer & Playground</h2>
+            <p class="section-desc">Directly query the backend REST API. Modify the headers and payloads to simulate unauthorized penetration tests.</p>
+          </div>
+        </div>
+
+        <div class="api-grid">
+          <!-- API Endpoint List (Left) -->
+          <div class="card api-endpoints-card">
+            <h3>Endpoints Playground</h3>
+            <div class="endpoint-list">
+              <button class="endpoint-btn active" onclick="selectEndpoint('GET_tasks')">
+                <span class="method get">GET</span>
+                <span class="path">/api/tasks</span>
+                <span class="desc">Get all tasks</span>
+              </button>
+              <button class="endpoint-btn" onclick="selectEndpoint('POST_tasks')">
+                <span class="method post">POST</span>
+                <span class="path">/api/tasks</span>
+                <span class="desc">Create a new task</span>
+              </button>
+              <button class="endpoint-btn" onclick="selectEndpoint('PUT_task')">
+                <span class="method put">PUT</span>
+                <span class="path">/api/tasks/:id</span>
+                <span class="desc">Update task status / details</span>
+              </button>
+              <button class="endpoint-btn" onclick="selectEndpoint('DELETE_task')">
+                <span class="method delete">DELETE</span>
+                <span class="path">/api/tasks/:id</span>
+                <span class="desc">Remove a task from board</span>
+              </button>
+              <button class="endpoint-btn" onclick="selectEndpoint('GET_users')">
+                <span class="method get">GET</span>
+                <span class="path">/api/users</span>
+                <span class="desc">Fetch all registered users</span>
+              </button>
+              <button class="endpoint-btn" onclick="selectEndpoint('PUT_role')">
+                <span class="method put">PUT</span>
+                <span class="path">/api/users/:id/role</span>
+                <span class="desc">Update user permissions</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- API Test Console (Right) -->
+          <div class="card api-test-card">
+            <div class="test-header">
+              <span class="test-title" id="api-request-info">GET /api/tasks</span>
+              <button class="btn btn-success btn-sm" onclick="executeApiTest()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                Send Request
+              </button>
+            </div>
+
+            <div class="api-console">
+              <!-- Request panel -->
+              <div class="console-half">
+                <div class="console-label">Request (Client-Side)</div>
+                <div class="headers-wrapper">
+                  <div class="header-line">
+                    <span class="header-key">Authorization:</span>
+                    <span class="header-value token-header" id="api-header-token">Bearer &lt;token&gt;</span>
+                  </div>
+                  <div class="header-line">
+                    <span class="header-key">Content-Type:</span>
+                    <span class="header-value">application/json</span>
+                  </div>
+                </div>
+                <div class="payload-editor-wrapper">
+                  <span class="editor-label">JSON Request Body</span>
+                  <textarea id="api-request-body" class="console-editor" rows="5" placeholder="// No payload required"></textarea>
+                </div>
+              </div>
+
+              <!-- Response panel -->
+              <div class="console-half">
+                <div class="console-label">
+                  Response (From Server)
+                  <span id="response-status-badge" class="badge badge-normal">Idle</span>
+                </div>
+                <div class="response-headers" id="api-response-headers">
+                  // Run a request to inspect response headers
+                </div>
+                <pre class="console-output" id="api-response-body">Click 'Send Request' to query the server API...</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Audit Log Terminal at the bottom -->
+        <div class="card audit-card">
+          <div class="audit-header">
+            <h3>Live Security Audit Logs</h3>
+            <div class="audit-actions">
+              <button class="btn btn-outline btn-sm" onclick="fetchAuditLogs()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                Refresh
+              </button>
+              <button class="btn btn-outline btn-danger-text btn-sm" id="clear-logs-btn" onclick="clearAuditLogs()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+                Clear logs
+              </button>
+            </div>
+          </div>
+          <div class="audit-log-terminal">
+            <div class="terminal-grid-header">
+              <div>Timestamp</div>
+              <div>Method</div>
+              <div>Endpoint</div>
+              <div>User (Identity)</div>
+              <div>Role</div>
+              <div>Status Code</div>
+            </div>
+            <div class="terminal-body" id="audit-log-body">
+              <!-- Dynamic console logs go here -->
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Create Task Modal -->
+  <div class="modal-overlay" id="task-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Create Task</h3>
+        <button class="close-btn" onclick="closeModal()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="task-form" onsubmit="handleTaskSubmit(event)">
+          <input type="hidden" id="task-id">
+          <div class="form-group">
+            <label for="task-title">Title *</label>
+            <input type="text" id="task-title" required placeholder="Describe the task object name">
+          </div>
+          <div class="form-group">
+            <label for="task-desc">Description</label>
+            <textarea id="task-desc" rows="3" placeholder="Provide implementation details..."></textarea>
+          </div>
+          <div class="form-group">
+            <label for="task-assignee">Assignee</label>
+            <select id="task-assignee">
+              <!-- Dynamically populated users list -->
+            </select>
+          </div>
+          <div class="form-group" id="task-status-group">
+            <label for="task-status">Status</label>
+            <select id="task-status">
+              <option value="todo">To Do</option>
+              <option value="in-progress">In Progress</option>
+              <option value="done">Done</option>
+            </select>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="modal-submit-btn">Save Task</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Client-side Application Script -->
+  <script src="js/app.js"></script>
+</body>
+</html>
